@@ -11,7 +11,7 @@ Petite application web statique (un seul fichier `index.html`) pour le Secret Sa
 ## Faire le tirage (arbitre)
 
 - Ouvre `https://<ton-pseudo>.github.io/secret-santa/#arbitre`
-- Mot de passe : `Renne-Etoile-2026`
+- Mot de passe : celui que l’arbitre a choisi (il n’est pas écrit dans ce dépôt).
 - Appuie sur « Lancer le tirage », puis envoie le **lien famille** (bouton Copier ou WhatsApp).
 
 Le tirage est enregistré **dans le lien** : rien à recommiter sur GitHub. Si tu refais le tirage, renvoie le nouveau lien.
