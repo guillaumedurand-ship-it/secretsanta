@@ -26,3 +26,4 @@ Chacun ouvre son lien personnel, appuie sur « Ouvrir mon paquet » et découvre
 - Le mot de passe protège l'accès à la page d'arbitre. Un curieux qui décode son propre lien n'y trouve que son destinataire à lui, jamais ceux des autres.
 - Pour changer le mot de passe, calcule son SHA-256 (par ex. `printf 'nouveau' | shasum -a 256`) et remplace `ADMIN_HASH` dans `index.html`.
 - Participants et couples à exclure : en haut du script, dans `P` et `PAIRS`.
+- Budget (30 € max) et règles affichées sur la page d’accueil : dans la fonction `participant` de `index.html`.

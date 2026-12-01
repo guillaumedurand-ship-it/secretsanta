@@ -195,9 +195,9 @@ function participant(code){
         <ol>
           <li><strong>Un tirage au sort</strong><span>L’arbitre fait le tirage : chacun offre un cadeau à une seule personne, et en reçoit un d’une autre.</span></li>
           <li><strong>Ton lien personnel</strong><span>Tu reçois un lien par message. Ouvre-le et appuie sur «&nbsp;Ouvrir mon paquet&nbsp;» pour découvrir à qui tu offres un cadeau.</span></li>
+          <li><strong>Budget : 30&nbsp;€ maximum</strong><span>Pour que personne ne se sente obligé d’en faire trop.</span></li>
           <li><strong>Chut, c’est secret</strong><span>Ne dis à personne qui tu as tiré et ne transfère pas ton lien : il n’est fait que pour toi.</span></li>
           <li><strong>Un tirage équitable</strong><span>Personne ne peut se tirer soi-même ni tomber sur son conjoint, et deux personnes ne s’offrent pas de cadeau mutuellement.</span></li>
-          <li><strong>Le jour de Noël</strong><span>Chacun apporte son cadeau pour la personne tirée au sort.</span></li>
         </ol>
       </section>
       <section class="rules">
@@ -211,7 +211,7 @@ function participant(code){
   app.innerHTML=`<p class="kick">Noël en famille</p><h1>Secret Santa</h1>
     <p class="lead">Bonjour ${esc(P[o.g].n)} ! Ouvre ton paquet pour découvrir à qui tu offres un cadeau.</p>
     <div class="stage" id="stage">${GIFT}
-      <div class="card" id="card" aria-live="polite"><p class="who" id="who"></p><p>tu offres un cadeau à</p><p class="name" id="to"></p><small>Chut, c’est secret !</small></div>
+      <div class="card" id="card" aria-live="polite"><p class="who" id="who"></p><p>tu offres un cadeau à</p><p class="name" id="to"></p><small>Budget : 30&nbsp;€ maximum · Chut, c’est secret !</small></div>
     </div>
     <form id="f"><button class="big" type="submit">Ouvrir mon paquet</button></form>
     <footer>Tirage du ${new Date(o.t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} · ce lien est personnel, ne le transfère pas</footer>`;
