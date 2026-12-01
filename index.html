@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Secret Santa familial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--fir:#0f3b2e;--fir2:#1a5340;--red:#d3312a;--red2:#a8221c;--gold:#e7b84a;--paper:#fffdf8;--ink:#15241e;--mute:#5a6a63}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--fir)}
+html,body{min-height:100%}
+body{margin:0;font:16px/1.55 Nunito,system-ui,sans-serif;color:#f4f0e8;background:radial-gradient(120% 80% at 70% 0%,var(--fir2),var(--fir) 70%);overflow-x:clip}
+h1,h2,.who,.name{font-family:Fraunces,Georgia,serif}
+main{max-width:560px;margin:0 auto;padding:clamp(24px,6vw,56px) 18px 40px;min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.kick{margin:0;color:var(--gold);font-weight:800}
+h1{font-size:clamp(40px,10vw,56px);line-height:1.05;margin:4px 0 0;font-weight:900}
+.lead{margin:8px 0 0;color:#d6e2db;max-width:40ch}
+.stage{position:relative;width:min(300px,78vw);aspect-ratio:1/1;margin:26px auto 10px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#lid{transition:transform .7s cubic-bezier(.3,1.6,.5,1);transform-origin:150px 120px}
+.open #lid{transform:translate(80px,-95px) rotate(30deg)}
+.shake #box{animation:shake .12s linear infinite alternate;transform-origin:150px 280px}
+@keyframes shake{from{transform:rotate(-4deg) translateX(-3px)}to{transform:rotate(4deg) translateX(3px)}}
+.card{position:absolute;left:50%;bottom:22%;width:min(300px,82vw);transform:translate(-50%,40%) scale(.6);opacity:0;background:var(--paper);color:var(--ink);border-radius:18px;padding:22px 18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .8s cubic-bezier(.2,1.4,.4,1) .35s,opacity .3s .35s;pointer-events:none}
+.open .card{transform:translate(-50%,-30%) scale(1);opacity:1;pointer-events:auto}
+.card .who{margin:0;font-size:18px;font-weight:700}
+.card p{margin:2px 0}
+.card .name{font-size:clamp(34px,10vw,46px);line-height:1.05;color:var(--red);font-weight:900;margin:8px 0 6px;overflow-wrap:anywhere}
+.card small{color:var(--mute);font-size:14px}
+form{width:100%;display:flex;flex-direction:column;gap:12px;margin-top:8px}
+label{font-weight:800}
+input[type=text],input[type=password]{font:inherit;font-size:20px;min-height:56px;border-radius:16px;border:2px solid transparent;background:var(--paper);color:var(--ink);padding:0 18px;text-align:center;width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,.btn{font:inherit;font-weight:800;font-size:17px;min-height:52px;border-radius:999px;border:0;padding:0 26px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.big{background:var(--red);color:#fff;font-size:19px;min-height:58px;box-shadow:0 6px 0 var(--red2)}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 var(--red2)}
+.ghost{background:transparent;color:#f4f0e8;box-shadow:inset 0 0 0 2px rgba(244,240,232,.6)}
+.gold{background:var(--gold);color:#1d2a20}
+.err{min-height:24px;margin:0;color:#ffd2cc;font-weight:600}
+.bad{animation:no .35s}
+@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.hint{color:#c8d6cf;font-size:14px;margin:4px 0 0}
+.after{display:none;margin-top:12vh;flex-direction:column;gap:10px;align-items:center}
+.open~.after{display:flex}
+.nolink{background:rgba(255,255,255,.08);border-radius:18px;padding:18px;margin-top:10px}
+/* admin */
+.panel{width:100%;text-align:left;display:flex;flex-direction:column;gap:16px;margin-top:20px}
+.box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+.box h2{margin:0 0 8px;font-size:22px}
+.sw{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.sw input{width:22px;height:22px;accent-color:var(--red);flex:none}
+table{width:100%;border-collapse:collapse}
+td{padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.12)}
+td:last-child{text-align:right;font-weight:800;color:var(--gold)}
+.arrow{color:#9fb5ab;text-align:center;width:28px}
+.link{font:14px/1.4 ui-monospace,monospace;word-break:break-all;background:rgba(0,0,0,.25);border-radius:12px;padding:10px;margin:8px 0 12px;user-select:all}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 160px}
+.note{color:#c8d6cf;font-size:14px;margin:8px 0 0}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.shuffle{font-family:Fraunces,serif;font-size:28px;color:var(--gold);min-height:40px;text-align:center}
+foot,footer{margin-top:auto;padding-top:30px;color:#9fb5ab;font-size:13px}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#lid,.card{transition:none}.shake #box{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main id="app"></main>
+
+<script>
+{
+/* ====== RÉGLAGES ====== */
+const P=[
+  {n:'Papi',f:'Michel',a:['papi','michel','papi michel','pepe']},
+  {n:'Mamie',f:'Monique',a:['mamie','monique','mamie monique','meme']},
+  {n:'Guillaume',a:['guillaume']},
+  {n:'Nadège',a:['nadege']},
+  {n:'Nicolas',a:['nicolas','nico']},
+  {n:'Céline',a:['celine']},
+  {n:'Elise',a:['elise']},
+  {n:'Mathieu',a:['mathieu','matthieu']}
+];
+const PAIRS=[[0,1],[2,3],[4,5],[6,7]];            // couples qui ne se tirent pas entre eux
+/* empreinte SHA-256 du mot de passe admin (le mot de passe lui-même n'est pas dans le fichier) */
+const ADMIN_HASH='f655e9c273c4268864769bd9c0e194932591d4a73433cf3bd47b36c82d94330e';
+/* ====================== */
+
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const full=i=>P[i].f?P[i].n+' ('+P[i].f+')':P[i].n;
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]+/g,' ').trim();
+const findName=s=>{const q=norm(s);return q?P.findIndex(p=>p.a.includes(q)||norm(p.n)===q):-1};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* --- codage du tirage dans le lien --- */
+function encode(d){return btoa(JSON.stringify({v:1,d,t:Date.now()})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decode(s){
+  try{
+    s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
+    const o=JSON.parse(atob(s)),d=o&&o.d;
+    if(!Array.isArray(d)||d.length!==P.length)return null;
+    if(new Set(d).size!==P.length||d.some((r,g)=>r===g||!(r>=0&&r<P.length)))return null;
+    return o;
+  }catch(e){return null}
+}
+const familyLink=code=>location.origin+location.pathname+'#t='+code;
+
+/* --- tirage --- */
+function makeDraw(rules){
+  const banned=(g,r)=>g===r||PAIRS.some((p,k)=>rules.pairs[k]&&p.includes(g)&&p.includes(r));
+  for(let t=0;t<50000;t++){
+    const a=P.map((_,i)=>i);
+    for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}
+    if(a.some((r,g)=>banned(g,r)))continue;
+    if(rules.noSwap&&a.some((r,g)=>a[r]===g))continue;
+    return a;
+  }
+  return null;
+}
+
+/* --- confettis --- */
+function confetti(){
+  if(reduce)return;
+  const c=document.getElementById('fx'),x=c.getContext('2d'),dpr=devicePixelRatio||1;
+  c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.scale(dpr,dpr);
+  const cols=['#e7b84a','#d3312a','#fffdf8','#4fae7d','#f08a7e'];
+  const ps=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}));
+  const t0=performance.now();
+  (function f(now){
+    x.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of ps){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(now-t0<3200)requestAnimationFrame(f);else x.clearRect(0,0,innerWidth,innerHeight);
+  })(t0);
+}
+
+const GIFT=`<svg viewBox="0 0 300 300" aria-hidden="true">
+  <ellipse cx="150" cy="284" rx="110" ry="12" fill="rgba(0,0,0,.25)"/>
+  <g id="box">
+    <rect x="50" y="130" width="200" height="150" rx="10" fill="#d3312a"/>
+    <rect x="50" y="130" width="200" height="22" fill="#a8221c"/>
+    <rect x="134" y="130" width="32" height="150" fill="#e7b84a"/>
+    <rect x="50" y="130" width="14" height="150" fill="rgba(255,255,255,.12)"/>
+  </g>
+  <g id="lid">
+    <rect x="38" y="98" width="224" height="40" rx="8" fill="#e0443c"/>
+    <rect x="130" y="98" width="40" height="40" fill="#f2c95e"/>
+    <path d="M150 98 C120 50 70 60 92 92 C100 102 130 100 150 98Z" fill="#e7b84a"/>
+    <path d="M150 98 C180 50 230 60 208 92 C200 102 170 100 150 98Z" fill="#d9a63a"/>
+    <circle cx="150" cy="96" r="11" fill="#c9952f"/>
+  </g>
+</svg>`;
+
+/* ===== Vue participant ===== */
+function participant(code){
+  const o=code?decode(code):null;
+  if(!o){
+    app.innerHTML=`<p class="kick">Noël en famille</p><h1>Secret Santa</h1>
+      <div class="stage">${GIFT}</div>
+      <div class="nolink"><strong>Le tirage n’est pas encore disponible ici.</strong><p class="hint">Demande le lien du tirage à l’arbitre.</p></div>
+      <footer>Secret Santa de la famille</footer>`;
+    return;
+  }
+  app.innerHTML=`<p class="kick">Noël en famille</p><h1>Secret Santa</h1>
+    <p class="lead">Tape ton prénom et ouvre le paquet pour découvrir à qui tu offres un cadeau.</p>
+    <div class="stage" id="stage">${GIFT}
+      <div class="card" id="card" aria-live="polite"><p class="who" id="who"></p><p>tu offres un cadeau à</p><p class="name" id="to"></p><small>Chut, c’est secret !</small></div>
+    </div>
+    <form id="f" autocomplete="off">
+      <label for="me">Ton prénom</label>
+      <input type="text" id="me" placeholder="Ex. Nadège" autocapitalize="words" enterkeyhint="go">
+      <p class="err" id="err"></p>
+      <button class="big" type="submit">Ouvrir mon paquet</button>
+    </form>
+    <div class="after" id="after"><button class="ghost" id="close">Fermer et cacher</button><p class="hint">Pense à fermer avant de passer le téléphone à quelqu’un d’autre.</p></div>
+    <footer>Tirage du ${new Date(o.t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</footer>`;
+  const f=document.getElementById('f'),me=document.getElementById('me'),err=document.getElementById('err'),stage=document.getElementById('stage'),after=document.getElementById('after');
+  f.addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const g=findName(me.value);
+    if(g<0){
+      err.textContent=me.value.trim()?'Prénom inconnu. Essaie : '+P.map(p=>p.n).join(', ')+'.':'Écris ton prénom d’abord.';
+      me.classList.remove('bad');void me.offsetWidth;me.classList.add('bad');return;
+    }
+    err.textContent='';me.blur();f.hidden=true;
+    document.getElementById('who').textContent=full(g)+',';
+    document.getElementById('to').textContent=full(o.d[g]);
+    stage.classList.add('shake');
+    setTimeout(()=>{stage.classList.remove('shake');stage.classList.add('open');stage.after(after);confetti()},reduce?100:1300);
+  });
+  document.getElementById('close').addEventListener('click',()=>{
+    stage.classList.remove('open');me.value='';f.hidden=false;
+    setTimeout(()=>{document.getElementById('who').textContent='';document.getElementById('to').textContent=''},600);
+  });
+}
+
+/* ===== Vue admin ===== */
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function adminLogin(){
+  app.innerHTML=`<p class="kick">Espace arbitre</p><h1>Accès réservé</h1>
+    <form id="f"><label for="pw">Mot de passe</label><input type="password" id="pw" autocomplete="current-password"><p class="err" id="err"></p><button class="big" type="submit">Entrer</button></form>
+    <footer><a href="#" style="color:inherit">Retour</a></footer>`;
+  document.getElementById('f').addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    const pw=document.getElementById('pw');
+    let ok=false;
+    try{ok=(await sha(pw.value))===ADMIN_HASH}catch(e){document.getElementById('err').textContent='Ouvre la page en https (GitHub Pages) pour te connecter.';return}
+    if(ok){try{sessionStorage.setItem('ss-admin','1')}catch(e){}admin()}
+    else{document.getElementById('err').textContent='Mot de passe incorrect.';pw.classList.remove('bad');void pw.offsetWidth;pw.classList.add('bad')}
+  });
+}
+function rulesGet(){try{return JSON.parse(store.get('ss-rules'))||{pairs:PAIRS.map(()=>true),noSwap:true}}catch(e){return {pairs:PAIRS.map(()=>true),noSwap:true}}}
+function admin(state={}){
+  const rules=rulesGet(),code=store.get('ss-code'),o=code?decode(code):null;
+  const pairs=PAIRS.map((p,k)=>`<label class="sw"><input type="checkbox" data-k="${k}" ${rules.pairs[k]?'checked':''}> ${esc(P[p[0]].n)} et ${esc(P[p[1]].n)} ne se tirent pas</label>`).join('');
+  let draw;
+  if(state.rolling)draw=`<div class="shuffle" id="sh">…</div>`;
+  else if(!o)draw=`<button class="big" id="go" style="width:100%">Lancer le tirage</button>`;
+  else{
+    const link=familyLink(code),msg='🎅 Secret Santa ! Ouvre ce lien, tape ton prénom et découvre à qui tu offres un cadeau : '+link;
+    draw=`<table>${P.map((_,g)=>`<tr><td>${esc(full(g))}</td><td class="arrow">→</td><td>${esc(full(o.d[g]))}</td></tr>`).join('')}</table>
+      <p class="note">Tirage du ${esc(new Date(o.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}</p>
+      <h2 style="margin-top:18px">Lien à envoyer à la famille</h2>
+      <div class="link" id="lnk">${esc(link)}</div>
+      <div class="row"><button class="gold" id="cp">Copier le lien</button><a class="btn gold" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Envoyer par WhatsApp</a><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">Tester le lien</a></div>
+      ${state.ask?`<div class="confirm"><span>Le lien actuel ne sera plus valable. Sûr ?</span><button class="big" id="yes">Oui, refaire</button><button class="ghost" id="no">Annuler</button></div>`:`<p class="note">Si tu refais le tirage, il faudra renvoyer le nouveau lien à tout le monde.</p><div class="row" style="margin-top:10px"><button class="ghost" id="redo">Refaire le tirage</button></div>`}`;
+  }
+  app.innerHTML=`<p class="kick">Espace arbitre</p><h1>Le tirage</h1>
+    <div class="panel">
+      <div class="box"><h2>Résultat</h2>${draw}${state.err?`<p class="err">${esc(state.err)}</p>`:''}</div>
+      <div class="box"><h2>Règles</h2><p class="note" style="margin:0 0 6px">Personne ne se tire soi-même. Les règles comptent pour le prochain tirage.</p>${pairs}
+        <label class="sw"><input type="checkbox" id="ns" ${rules.noSwap?'checked':''}> Pas d’échange réciproque (A→B et B→A)</label></div>
+      <div class="row"><button class="ghost" id="out">Se déconnecter</button></div>
+    </div>
+    <footer>Le tirage est gardé sur cet appareil et dans le lien.</footer>`;
+  app.querySelectorAll('[data-k]').forEach(c=>c.addEventListener('change',()=>{rules.pairs[+c.dataset.k]=c.checked;store.set('ss-rules',JSON.stringify(rules))}));
+  document.getElementById('ns').addEventListener('change',e=>{rules.noSwap=e.target.checked;store.set('ss-rules',JSON.stringify(rules))});
+  document.getElementById('out').addEventListener('click',()=>{try{sessionStorage.removeItem('ss-admin')}catch(e){}location.hash=''});
+  const run=()=>{
+    const d=makeDraw(rulesGet());
+    if(!d){admin({err:'Impossible avec ces règles : décoche-en une.'});return}
+    admin({rolling:true});
+    const sh=document.getElementById('sh');let n=0;
+    const iv=setInterval(()=>{sh.textContent=P[n++%P.length].n},90);
+    setTimeout(()=>{clearInterval(iv);store.set('ss-code',encode(d));admin();confetti()},reduce?200:1600);
+  };
+  const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener('click',fn)};
+  on('go',run);on('yes',run);
+  on('redo',()=>admin({ask:true}));on('no',()=>admin());
+  on('cp',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(document.getElementById('lnk').textContent);b.textContent='Copié !'}catch(x){b.textContent='Sélectionne le lien ci-dessus'}setTimeout(()=>{b.textContent='Copier le lien'},2000)});
+}
+
+/* ===== Routage ===== */
+function route(){
+  const h=location.hash.slice(1);
+  window.scrollTo(0,0);
+  if(h==='arbitre'){let ok=false;try{ok=sessionStorage.getItem('ss-admin')==='1'}catch(e){}ok?admin():adminLogin();return}
+  if(h.startsWith('t='))participant(h.slice(2));
+  else participant(null);
+}
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
