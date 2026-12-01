@@ -43,8 +43,6 @@ button,.btn{font:inherit;font-weight:800;font-size:17px;min-height:52px;border-r
 .bad{animation:no .35s}
 @keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .hint{color:#c8d6cf;font-size:14px;margin:4px 0 0}
-.after{display:none;margin-top:12vh;flex-direction:column;gap:10px;align-items:center}
-.open~.after{display:flex}
 .nolink{background:rgba(255,255,255,.08);border-radius:18px;padding:18px;margin-top:10px}
 /* admin */
 .panel{width:100%;text-align:left;display:flex;flex-direction:column;gap:16px;margin-top:20px}
@@ -109,7 +107,24 @@ function decode(s){
     return o;
   }catch(e){return null}
 }
-const familyLink=code=>location.origin+location.pathname+'#t='+code;
+/* --- liens individuels : chaque lien ne contient que le destinataire de UNE personne --- */
+const b64u=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+function salt(t,g){let x=(t%2147483647+g*7919+1)>>>0;return Array.from({length:4},()=>(x=(Math.imul(x,1103515245)+12345)>>>0)>>>24)}
+const mix=(b,s,i)=>b^s[i%4]^((i*31)&255);
+function encodeOne(g,r,t){
+  const s=salt(t,g),raw=new TextEncoder().encode(JSON.stringify({v:2,g,r,t}));
+  return b64u([...s,...raw.map((b,i)=>mix(b,s,i))]);
+}
+function decodeOne(code){
+  try{
+    const b=unb64u(code),s=[...b.slice(0,4)];
+    const o=JSON.parse(new TextDecoder().decode(b.slice(4).map((x,i)=>mix(x,s,i))));
+    const ok=n=>Number.isInteger(n)&&n>=0&&n<P.length;
+    return o&&o.v===2&&ok(o.g)&&ok(o.r)&&o.g!==o.r?o:null;
+  }catch(e){return null}
+}
+const personLink=(g,o)=>location.origin+location.pathname+'#c='+encodeOne(g,o.d[g],o.t);
 
 /* --- tirage --- */
 function makeDraw(rules){
@@ -158,44 +173,28 @@ const GIFT=`<svg viewBox="0 0 300 300" aria-hidden="true">
 
 /* ===== Vue participant ===== */
 function participant(code){
-  const o=code?decode(code):null;
+  const o=code?decodeOne(code):null;
   if(!o){
     app.innerHTML=`<p class="kick">Noël en famille</p><h1>Secret Santa</h1>
       <div class="stage">${GIFT}</div>
-      <div class="nolink"><strong>Le tirage n’est pas encore disponible ici.</strong><p class="hint">Demande le lien du tirage à l’arbitre.</p></div>
+      <div class="nolink"><strong>Ce lien n’est pas valable.</strong><p class="hint">Demande ton lien personnel à l’arbitre.</p></div>
       <footer>Secret Santa de la famille</footer>`;
     return;
   }
   app.innerHTML=`<p class="kick">Noël en famille</p><h1>Secret Santa</h1>
-    <p class="lead">Tape ton prénom et ouvre le paquet pour découvrir à qui tu offres un cadeau.</p>
+    <p class="lead">Bonjour ${esc(P[o.g].n)} ! Ouvre ton paquet pour découvrir à qui tu offres un cadeau.</p>
     <div class="stage" id="stage">${GIFT}
       <div class="card" id="card" aria-live="polite"><p class="who" id="who"></p><p>tu offres un cadeau à</p><p class="name" id="to"></p><small>Chut, c’est secret !</small></div>
     </div>
-    <form id="f" autocomplete="off">
-      <label for="me">Ton prénom</label>
-      <input type="text" id="me" placeholder="Ex. Nadège" autocapitalize="words" enterkeyhint="go">
-      <p class="err" id="err"></p>
-      <button class="big" type="submit">Ouvrir mon paquet</button>
-    </form>
-    <div class="after" id="after"><button class="ghost" id="close">Fermer et cacher</button><p class="hint">Pense à fermer avant de passer le téléphone à quelqu’un d’autre.</p></div>
-    <footer>Tirage du ${new Date(o.t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</footer>`;
-  const f=document.getElementById('f'),me=document.getElementById('me'),err=document.getElementById('err'),stage=document.getElementById('stage'),after=document.getElementById('after');
+    <form id="f"><button class="big" type="submit">Ouvrir mon paquet</button></form>
+    <footer>Tirage du ${new Date(o.t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} · ce lien est personnel, ne le transfère pas</footer>`;
+  const f=document.getElementById('f'),stage=document.getElementById('stage');
   f.addEventListener('submit',ev=>{
-    ev.preventDefault();
-    const g=findName(me.value);
-    if(g<0){
-      err.textContent=me.value.trim()?'Prénom inconnu. Essaie : '+P.map(p=>p.n).join(', ')+'.':'Écris ton prénom d’abord.';
-      me.classList.remove('bad');void me.offsetWidth;me.classList.add('bad');return;
-    }
-    err.textContent='';me.blur();f.hidden=true;
-    document.getElementById('who').textContent=full(g)+',';
-    document.getElementById('to').textContent=full(o.d[g]);
+    ev.preventDefault();f.hidden=true;
+    document.getElementById('who').textContent=full(o.g)+',';
+    document.getElementById('to').textContent=full(o.r);
     stage.classList.add('shake');
-    setTimeout(()=>{stage.classList.remove('shake');stage.classList.add('open');stage.after(after);confetti()},reduce?100:1300);
-  });
-  document.getElementById('close').addEventListener('click',()=>{
-    stage.classList.remove('open');me.value='';f.hidden=false;
-    setTimeout(()=>{document.getElementById('who').textContent='';document.getElementById('to').textContent=''},600);
+    setTimeout(()=>{stage.classList.remove('shake');stage.classList.add('open');confetti()},reduce?100:1300);
   });
 }
 
@@ -222,13 +221,16 @@ function admin(state={}){
   if(state.rolling)draw=`<div class="shuffle" id="sh">…</div>`;
   else if(!o)draw=`<button class="big" id="go" style="width:100%">Lancer le tirage</button>`;
   else{
-    const link=familyLink(code),msg='🎅 Secret Santa ! Ouvre ce lien, tape ton prénom et découvre à qui tu offres un cadeau : '+link;
-    draw=`<table>${P.map((_,g)=>`<tr><td>${esc(full(g))}</td><td class="arrow">→</td><td>${esc(full(o.d[g]))}</td></tr>`).join('')}</table>
-      <p class="note">Tirage du ${esc(new Date(o.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}</p>
-      <h2 style="margin-top:18px">Lien à envoyer à la famille</h2>
-      <div class="link" id="lnk">${esc(link)}</div>
-      <div class="row"><button class="gold" id="cp">Copier le lien</button><a class="btn gold" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Envoyer par WhatsApp</a><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">Tester le lien</a></div>
-      ${state.ask?`<div class="confirm"><span>Le lien actuel ne sera plus valable. Sûr ?</span><button class="big" id="yes">Oui, refaire</button><button class="ghost" id="no">Annuler</button></div>`:`<p class="note">Si tu refais le tirage, il faudra renvoyer le nouveau lien à tout le monde.</p><div class="row" style="margin-top:10px"><button class="ghost" id="redo">Refaire le tirage</button></div>`}`;
+    const links=P.map((_,g)=>{
+      const link=personLink(g,o),msg='🎅 Secret Santa ! '+P[g].n+', voici ton lien personnel pour découvrir à qui tu offres un cadeau : '+link;
+      return `<tr><td>${esc(full(g))}</td><td><div class="row" style="justify-content:flex-end;flex-wrap:nowrap;gap:6px"><button class="gold" data-cp="${esc(link)}" style="flex:none;min-height:40px;font-size:14px;padding:0 12px">Copier</button><a class="btn gold" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="flex:none;min-height:40px;font-size:14px;padding:0 12px">WhatsApp</a></div></td></tr>`;
+    }).join('');
+    draw=`<p class="note" style="margin:0 0 6px">Tirage du ${esc(new Date(o.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}. Les résultats sont cachés pour ne pas gâcher ta surprise.</p>
+      ${state.show?`<table>${P.map((_,g)=>`<tr><td>${esc(full(g))}</td><td class="arrow">→</td><td>${esc(full(o.d[g]))}</td></tr>`).join('')}</table><div class="row" style="margin-top:10px"><button class="ghost" id="hide">Cacher les résultats</button></div>`:`<div class="row"><button class="ghost" id="show">Voir tous les résultats</button></div>`}
+      <h2 style="margin-top:18px">Liens individuels</h2>
+      <p class="note" style="margin:0 0 6px">Envoie à chacun son propre lien : il ne montre que son destinataire à lui.</p>
+      <table>${links}</table>
+      ${state.ask?`<div class="confirm"><span>Les liens actuels ne seront plus valables. Sûr ?</span><button class="big" id="yes">Oui, refaire</button><button class="ghost" id="no">Annuler</button></div>`:`<p class="note">Si tu refais le tirage, il faudra renvoyer les nouveaux liens à tout le monde.</p><div class="row" style="margin-top:10px"><button class="ghost" id="redo">Refaire le tirage</button></div>`}`;
   }
   app.innerHTML=`<p class="kick">Espace arbitre</p><h1>Le tirage</h1>
     <div class="panel">
@@ -237,7 +239,7 @@ function admin(state={}){
         <label class="sw"><input type="checkbox" id="ns" ${rules.noSwap?'checked':''}> Pas d’échange réciproque (A→B et B→A)</label></div>
       <div class="row"><button class="ghost" id="out">Se déconnecter</button></div>
     </div>
-    <footer>Le tirage est gardé sur cet appareil et dans le lien.</footer>`;
+    <footer>Le tirage complet est gardé uniquement sur cet appareil.</footer>`;
   app.querySelectorAll('[data-k]').forEach(c=>c.addEventListener('change',()=>{rules.pairs[+c.dataset.k]=c.checked;store.set('ss-rules',JSON.stringify(rules))}));
   document.getElementById('ns').addEventListener('change',e=>{rules.noSwap=e.target.checked;store.set('ss-rules',JSON.stringify(rules))});
   document.getElementById('out').addEventListener('click',()=>{try{sessionStorage.removeItem('ss-admin')}catch(e){}location.hash=''});
@@ -251,8 +253,9 @@ function admin(state={}){
   };
   const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener('click',fn)};
   on('go',run);on('yes',run);
-  on('redo',()=>admin({ask:true}));on('no',()=>admin());
-  on('cp',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(document.getElementById('lnk').textContent);b.textContent='Copié !'}catch(x){b.textContent='Sélectionne le lien ci-dessus'}setTimeout(()=>{b.textContent='Copier le lien'},2000)});
+  on('redo',()=>admin({ask:true,show:state.show}));on('no',()=>admin({show:state.show}));
+  on('show',()=>admin({show:true}));on('hide',()=>admin());
+  app.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copié !'}catch(x){prompt('Copie ce lien :',b.dataset.cp)}setTimeout(()=>{b.textContent='Copier'},2000)}));
 }
 
 /* ===== Routage ===== */
@@ -260,7 +263,7 @@ function route(){
   const h=location.hash.slice(1);
   window.scrollTo(0,0);
   if(h==='arbitre'){let ok=false;try{ok=sessionStorage.getItem('ss-admin')==='1'}catch(e){}ok?admin():adminLogin();return}
-  if(h.startsWith('t='))participant(h.slice(2));
+  if(h.startsWith('c='))participant(h.slice(2));
   else participant(null);
 }
 addEventListener('hashchange',route);

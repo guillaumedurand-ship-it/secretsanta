@@ -12,16 +12,17 @@ Petite application web statique (un seul fichier `index.html`) pour le Secret Sa
 
 - Ouvre `https://<ton-pseudo>.github.io/secret-santa/#arbitre`
 - Mot de passe : celui que l’arbitre a choisi (il n’est pas écrit dans ce dépôt).
-- Appuie sur « Lancer le tirage », puis envoie le **lien famille** (bouton Copier ou WhatsApp).
+- Appuie sur « Lancer le tirage ». Les résultats restent cachés (bouton « Voir tous les résultats » si besoin).
+- Envoie à chacun **son lien personnel** (boutons Copier ou WhatsApp en face de chaque prénom).
 
-Le tirage est enregistré **dans le lien** : rien à recommiter sur GitHub. Si tu refais le tirage, renvoie le nouveau lien.
+Chaque lien ne contient que le destinataire de la personne concernée : rien à recommiter sur GitHub. Le tirage complet n'est gardé que sur l'appareil de l'arbitre. Si tu refais le tirage, renvoie les nouveaux liens.
 
 ## Pour les participants
 
-Ils ouvrent le lien reçu, tapent leur prénom (accents et majuscules sans importance ; « Papi »/« Michel » et « Mamie »/« Monique » marchent), et le paquet s'ouvre.
+Chacun ouvre son lien personnel, appuie sur « Ouvrir mon paquet » et découvre à qui il offre un cadeau.
 
 ## Bon à savoir
 
-- Le mot de passe protège l'accès à la page d'arbitre, pas le tirage : le résultat est simplement encodé dans le lien, et quelqu'un de curieux peut le décoder.
+- Le mot de passe protège l'accès à la page d'arbitre. Un curieux qui décode son propre lien n'y trouve que son destinataire à lui, jamais ceux des autres.
 - Pour changer le mot de passe, calcule son SHA-256 (par ex. `printf 'nouveau' | shasum -a 256`) et remplace `ADMIN_HASH` dans `index.html`.
 - Participants et couples à exclure : en haut du script, dans `P` et `PAIRS`.
