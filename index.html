@@ -44,6 +44,16 @@ button,.btn{font:inherit;font-weight:800;font-size:17px;min-height:52px;border-r
 @keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .hint{color:#c8d6cf;font-size:14px;margin:4px 0 0}
 .nolink{background:rgba(255,255,255,.08);border-radius:18px;padding:18px;margin-top:10px}
+.stage.small{width:min(180px,50vw);margin:18px auto 4px}
+.rules{width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px;margin-top:18px}
+.rules h2{margin:0 0 12px;font-size:24px;line-height:1.15}
+.rules ol{margin:0;padding:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:14px}
+.rules ol li{counter-increment:r;display:grid;grid-template-columns:34px 1fr;column-gap:12px}
+.rules ol li::before{content:counter(r);grid-row:span 2;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1d2a20;font:900 17px/34px Fraunces,Georgia,serif;text-align:center}
+.rules ol strong{color:#fff}
+.rules ol span{color:#d6e2db}
+.names{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.names li{background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:800}
 /* admin */
 .panel{width:100%;text-align:left;display:flex;flex-direction:column;gap:16px;margin-top:20px}
 .box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
@@ -175,16 +185,33 @@ const GIFT=`<svg viewBox="0 0 300 300" aria-hidden="true">
 function participant(code){
   const o=code?decodeOne(code):null;
   if(!o){
+    const names=P.map(p=>`<li>${esc(p.n)}</li>`).join('');
     app.innerHTML=`<p class="kick">Noël en famille</p><h1>Secret Santa</h1>
-      <div class="stage">${GIFT}</div>
-      <div class="nolink"><strong>Ce lien n’est pas valable.</strong><p class="hint">Demande ton lien personnel à l’arbitre.</p></div>
+      <p class="lead">Cette année, chacun offre un cadeau à une seule personne de la famille, tirée au sort. Et c’est secret !</p>
+      <div class="stage small">${GIFT}</div>
+      ${code?`<div class="nolink"><strong>Ce lien n’est pas valable.</strong><p class="hint">Demande ton lien personnel à l’arbitre.</p></div>`:''}
+      <section class="rules">
+        <h2>Les règles du jeu</h2>
+        <ol>
+          <li><strong>Un tirage au sort</strong><span>L’arbitre fait le tirage : chacun offre un cadeau à une seule personne, et en reçoit un d’une autre.</span></li>
+          <li><strong>Ton lien personnel</strong><span>Tu reçois un lien par message. Ouvre-le et appuie sur «&nbsp;Ouvrir mon paquet&nbsp;» pour découvrir à qui tu offres un cadeau.</span></li>
+          <li><strong>Budget : 30&nbsp;€ maximum</strong><span>Pour que personne ne se sente obligé d’en faire trop.</span></li>
+          <li><strong>Chut, c’est secret</strong><span>Ne dis à personne qui tu as tiré et ne transfère pas ton lien : il n’est fait que pour toi.</span></li>
+          <li><strong>Un tirage équitable</strong><span>Personne ne peut se tirer soi-même ni tomber sur son conjoint, et deux personnes ne s’offrent pas de cadeau mutuellement.</span></li>
+        </ol>
+      </section>
+      <section class="rules">
+        <h2>Les participants</h2>
+        <ul class="names">${names}</ul>
+      </section>
+      <p class="hint" style="margin-top:22px">${code?'':'Pas encore reçu ton lien ? Demande-le à l’arbitre.'}</p>
       <footer>Secret Santa de la famille</footer>`;
     return;
   }
   app.innerHTML=`<p class="kick">Noël en famille</p><h1>Secret Santa</h1>
     <p class="lead">Bonjour ${esc(P[o.g].n)} ! Ouvre ton paquet pour découvrir à qui tu offres un cadeau.</p>
     <div class="stage" id="stage">${GIFT}
-      <div class="card" id="card" aria-live="polite"><p class="who" id="who"></p><p>tu offres un cadeau à</p><p class="name" id="to"></p><small>Chut, c’est secret !</small></div>
+      <div class="card" id="card" aria-live="polite"><p class="who" id="who"></p><p>tu offres un cadeau à</p><p class="name" id="to"></p><small>Budget : 30&nbsp;€ maximum · Chut, c’est secret !</small></div>
     </div>
     <form id="f"><button class="big" type="submit">Ouvrir mon paquet</button></form>
     <footer>Tirage du ${new Date(o.t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} · ce lien est personnel, ne le transfère pas</footer>`;
